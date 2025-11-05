@@ -108,7 +108,8 @@ public final class LegacyFullMac implements Mac {
       macNoPrefix = Arrays.copyOfRange(mac, CryptoFormat.NON_RAW_PREFIX_SIZE, mac.length);
     }
 
-    if (!Arrays.equals(identifier, prefix)) {
+    // Use constant-time comparison to prevent timing attacks
+    if (!java.security.MessageDigest.isEqual(identifier, prefix)) {
       throw new GeneralSecurityException("wrong prefix");
     }
 

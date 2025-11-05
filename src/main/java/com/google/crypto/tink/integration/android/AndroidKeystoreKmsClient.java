@@ -184,11 +184,13 @@ public final class AndroidKeystoreKmsClient implements KmsClient {
   }
 
   private static void sleepRandomAmount() {
-    int waitTimeMillis = (int) (Math.random() * MAX_WAIT_TIME_MILLISECONDS_BEFORE_RETRY);
+    // Use cryptographically secure random for backoff timing to prevent predictability
+    int waitTimeMillis = Random.randInt(MAX_WAIT_TIME_MILLISECONDS_BEFORE_RETRY);
     try {
       Thread.sleep(waitTimeMillis);
     } catch (InterruptedException ex) {
-      // Ignored.
+      // Restore the interrupted status to allow higher-level handlers to respond
+      Thread.currentThread().interrupt();
     }
   }
 

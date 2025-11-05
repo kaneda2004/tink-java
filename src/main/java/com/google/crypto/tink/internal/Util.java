@@ -116,17 +116,29 @@ public final class Util {
     return BuildDispatchedCode.getApiLevel();
   }
 
-  /** Returns true if the first argument is a prefix of the second argument. Not constant time. */
+  /**
+   * Returns true if the first argument is a prefix of the second argument.
+   *
+   * <p>This implementation is constant-time to prevent timing attacks when used in cryptographic
+   * operations such as AEAD decryption, signature verification, and MAC verification.
+   *
+   * <p>SECURITY NOTE: This method is used extensively in cryptographic primitive verification
+   * operations. Any changes must maintain constant-time behavior to prevent timing side-channel
+   * attacks that could leak key IDs or other sensitive information.
+   */
   public static boolean isPrefix(byte[] prefix, byte[] complete) {
+    // Early length check is safe as lengths are not secret
     if (complete.length < prefix.length) {
       return false;
     }
+
+    // Constant-time comparison of prefix bytes
+    // We XOR all bytes and accumulate the result to avoid early termination
+    int differentBits = 0;
     for (int i = 0; i < prefix.length; ++i) {
-      if (complete[i] != prefix[i]) {
-        return false;
-      }
+      differentBits |= (prefix[i] ^ complete[i]);
     }
-    return true;
+    return differentBits == 0;
   }
 
   /**

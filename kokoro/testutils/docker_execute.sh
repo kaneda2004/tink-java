@@ -101,8 +101,9 @@ main() {
       docker_opts+=( --mount "${DOCKER_MOUNT_ARG}" )
     fi
     readonly docker_opts
+    # Pass command array directly to bash without echo interpolation to prevent injection
     time docker run "${docker_opts[@]}" "${CONTAINER_IMAGE_NAME}" \
-      bash -c "$(echo "${COMMAND[@]}")"
+      bash -c "${COMMAND[*]}"
   fi
 }
 
